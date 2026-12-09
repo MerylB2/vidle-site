@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidle · your 3D project, wired to its code</title>
+<meta name="description" content="Vidle is a 3D viewer and simulator for electronics projects: STL parts, step-by-step assembly, and a 3D model that moves live with Wokwi, the real robot over USB, or a script.">
+<meta name="theme-color" content="#0b0b0c">
+<script>
+  // langue et thème avant le premier affichage (pas de flash)
+  try {
+    const l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vidle-site:langue')
+    if (l === 'fr') document.documentElement.lang = 'fr'
+    const t = localStorage.getItem('vidle-site:theme')
+    if (t === 'jour' || t === 'nuit') document.documentElement.dataset.theme = t
+  } catch {}
+</script>
+<link rel="icon" href="img/vidle.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="fr" href="./?lang=fr">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="tiky/modele.bin" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+
+<header class="entete">
+  <div class="conteneur entete-in">
+    <a class="marque" href="#haut" aria-label="Vidle, home" data-i18n-aria="accueil"><img src="img/vidle.svg" alt="" width="28" height="28"><span>Vidle</span></a>
+    <nav aria-label="Main navigation" data-i18n-aria="nav">
+      <a href="#demo" data-i18n="nav.demo">Demo</a>
+      <a href="#fonctions" data-i18n="nav.fonctions">Features</a>
+      <a href="#simulation" data-i18n="nav.simulation">Simulation</a>
+      <a href="#interface" data-i18n="nav.interface">Interface</a>
+      <div class="reglages">
+        <button class="reglage" id="btn-langue" aria-label="Lire en français" title="Lire en français"><span>FR</span></button>
+        <button class="reglage" id="btn-theme" aria-label="Day mode" title="Day mode">
+          <svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          <svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+      <a class="bouton petit" href="#demarrer" data-i18n="nav.demarrer">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="haut">
+
+<!-- ================================================================ héros -->
+<section class="heros">
+  <div class="conteneur heros-grille">
+    <div class="heros-texte">
+      <p class="etiquette" data-i18n="heros.etiquette">3D viewer · embedded code · open source</p>
+      <h1 data-i18n="heros.titre">Your 3D project,<br><em>wired</em> to its code.</h1>
+      <p class="chapeau" data-i18n="heros.chapeau">Vidle opens the folder of your robot or enclosure and brings it to life:
+        the parts, the step-by-step assembly, and a 3D model that moves live with your Wokwi simulation or the real circuit over USB.</p>
+      <div class="actions">
+        <a class="bouton" href="#demarrer" data-i18n="heros.installer">Install Vidle</a>
+        <a class="bouton fantome" href="#demo" data-i18n="heros.essayer">Try the demo</a>
+      </div>
+      <ul class="faits">
+        <li data-i18n="heros.fait1"><strong>0</strong> dependencies: Python 3 is enough</li>
+        <li><strong>STL · OBJ · 3MF</strong></li>
+        <li data-i18n="heros.fait3"><strong>127.0.0.1</strong>: everything stays on your machine</li>
+      </ul>
+    </div>
+    <figure class="heros-scene">
+      <canvas id="heros-3d" aria-label="Tiky, the ladybug robot, in 3D. Drag to rotate." data-i18n-aria="heros.canvas"></canvas>
+      <div class="chargement" aria-hidden="true"><span></span><b data-i18n="heros.chargement">Loading Tiky…</b></div>
+      <figcaption>
+        <span class="pastille"></span>
+        <code id="heros-ligne">@ humeur=NORMAL mode=REPOS</code>
+      </figcaption>
+    </figure>
+  </div>
+  <svg class="signal" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path class="signal-fond" d="M0 60 H140 V24 H168 V60 H330 V24 H362 V60 H520 V24 H560 V60 H700 L720 20 L740 76 L760 34 L780 60 H900 V24 H950 V60 H1200"/>
+    <path class="signal-trace" d="M0 60 H140 V24 H168 V60 H330 V24 H362 V60 H520 V24 H560 V60 H700 L720 20 L740 76 L760 34 L780 60 H900 V24 H950 V60 H1200"/>
+    <text x="8" y="84" data-i18n="signal.g">CH1 · PWM wing servo aile_G</text>
+    <text x="1192" y="84" text-anchor="end">50 Hz · 1.0 → 2.0 ms</text>
+  </svg>
+</section>
+
+<!-- ================================================================ démo -->
+<section class="section" id="demo">
+  <div class="conteneur">
+    <header class="titre-section revele">
+      <p class="etiquette" data-i18n="demo.etiquette">Live demo · example: Tiky</p>
+      <h2 data-i18n="demo.titre">The real project, in your browser.</h2>
+      <p data-i18n="demo.texte">Tiky is a ladybug robot for a 4-year-old: ESP32, a face on a screen, 2 wheels, 2 wing cases that open.
+        Its 26 parts come from FreeCAD. Assemble it, explode it, move it, or let its program drive it.</p>
+    </header>
+
+    <div class="demo revele">
+      <div class="demo-scene">
+        <canvas id="demo-3d" aria-label="Tiky in 3D. Drag to rotate, Ctrl + wheel to zoom." data-i18n-aria="demo.canvas"></canvas>
+        <p class="aide-souris" data-i18n="demo.souris">Drag to rotate · Ctrl + wheel to zoom</p>
+      </div>
+      <div class="demo-panneau">
+        <div class="onglets" role="tablist" aria-label="Demo mode" data-i18n-aria="demo.modes">
+          <button class="onglet" role="tab" data-mode="simuler" data-i18n="onglet.simuler">Simulate</button>
+          <button class="onglet" role="tab" data-mode="animer" data-i18n="onglet.animer">Animate</button>
+          <button class="onglet" role="tab" data-mode="monter" data-i18n="onglet.monter">Assemble</button>
+          <button class="onglet" role="tab" data-mode="eclater" data-i18n="onglet.eclater">Explode</button>
+        </div>
+
+        <div class="volet" data-mode="simuler">
+          <div class="sim-tete">
+            <span class="etat-sim" id="sim-etat">Wokwi · live</span>
+            <button class="bouton fantome petit" id="sim-pause" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg><span>Pause</span>
+            </button>
+          </div>
+          <p class="note" data-i18n="sim.note">Tiky's program writes these lines to its serial port. Vidle reads them and moves the wheels, the wings and the face.</p>
+          <div class="terminal" aria-live="off"><ol id="terminal-lignes"></ol></div>
+          <pre class="code-mini"><code><span class="c" data-i18n="sim.commentaire">// in the ESP32 program</span>
+Serial.printf(<span class="s">"@ roue_G=%d roue_D=%d humeur=%s\n"</span>,
+              vitesseG, vitesseD, humeur);</code></pre>
+        </div>
+
+        <div class="volet" data-mode="animer" id="volet-animer" hidden>
+          <p class="note" data-i18n="animer.note">By hand, like the sliders in Vidle's properties panel.</p>
+          <label class="champ"><span data-i18n="animer.aileG">Left wing (servo, °)</span><input type="range" name="aile_G" min="10" max="80" value="10"><output>10</output></label>
+          <label class="champ"><span data-i18n="animer.aileD">Right wing (servo, °)</span><input type="range" name="aile_D" min="10" max="80" value="10"><output>10</output></label>
+          <label class="champ"><span data-i18n="animer.roueG">Left wheel (speed)</span><input type="range" name="roue_G" min="-90" max="90" value="0"><output>0</output></label>
+          <label class="champ"><span data-i18n="animer.roueD">Right wheel (speed)</span><input type="range" name="roue_D" min="-90" max="90" value="0"><output>0</output></label>
+          <p class="sous-titre" data-i18n="animer.humeur">Mood</p>
+          <div class="humeurs">
+            <button class="humeur" data-h="NORMAL" data-i18n="h.normal">Normal</button>
+            <button class="humeur" data-h="CONTENT" data-i18n="h.content">Happy</button>
+            <button class="humeur" data-h="AMOUREUX" data-i18n="h.amoureux">In love</button>
+            <button class="humeur" data-h="SURPRIS" data-i18n="h.surpris">Surprised</button>
+            <button class="humeur" data-h="ENDORMI" data-i18n="h.endormi">Asleep</button>
+          </div>
+        </div>
+
+        <div class="volet" data-mode="monter" hidden>
+          <p class="note" data-i18n="monter.note">The assembly steps come from <code>vidle.json</code>. Each part slides into place.</p>
+          <div class="etape">
+            <span id="etape-num">Step 14 of 14</span>
+            <h3 id="etape-titre">Wing cases</h3>
+            <div class="progres"><div id="etape-barre"></div></div>
+          </div>
+          <div class="rang">
+            <button class="bouton fantome petit" id="etape-prec" data-i18n="monter.prec">‹ Previous</button>
+            <button class="bouton fantome petit" id="etape-suiv" data-i18n="monter.suiv">Next ›</button>
+          </div>
+          <button class="bouton petit large" id="etape-auto">Assemble by itself</button>
+        </div>
+
+        <div class="volet" data-mode="eclater" hidden>
+          <p class="note" data-i18n="eclater.note">Each part moves out along its <code>eclate</code> offset: you see the inside, the screws, the components.</p>
+          <label class="champ"><span data-i18n="eclater.ecart">Spread</span><input type="range" id="eclate" min="0" max="100" value="60"><output></output></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ fonctions -->
+<section class="section" id="fonctions">
+  <div class="conteneur">
+    <header class="titre-section revele">
+      <p class="etiquette" data-i18n="f.etiquette">What Vidle does</p>
+      <h2 data-i18n="f.titre">From printed part to moving robot.</h2>
+    </header>
+    <div class="cartes">
+      <article class="carte revele"><p class="ref" data-i18n="f1.ref">V1 · SEE</p><h3 data-i18n="f1.t">All your parts</h3><p data-i18n="f1.p">STL, OBJ and 3MF. Exploded view, section cut, 7 standard views, snapshots for your video. Regenerated an STL? The view reloads by itself.</p></article>
+      <article class="carte revele"><p class="ref" data-i18n="f2.ref">V2 · ASSEMBLE</p><h3 data-i18n="f2.t">Step-by-step assembly</h3><p data-i18n="f2.p">Each step adds its parts, with a short text. Your project's instructions, in 3D.</p></article>
+      <article class="carte revele"><p class="ref" data-i18n="f3.ref">V3 · PRINT</p><h3 data-i18n="f3.t">Ready for the printer</h3><p data-i18n="f3.p">Size, estimated PLA weight, and whether the part fits on your printer's bed.</p></article>
+      <article class="carte revele"><p class="ref" data-i18n="f4.ref">V4 · ANIMATE</p><h3 data-i18n="f4.t">Joints and screens</h3><p data-i18n="f4.p">Wheels, arms and wings turn around their axis. A screen is drawn live by a JavaScript file from your project.</p></article>
+      <article class="carte revele"><p class="ref" data-i18n="f5.ref">V5 · SIMULATE</p><h3 data-i18n="f5.t">Wired to the simulation</h3><p data-i18n="f5.p">Wokwi for VS Code, the real circuit over USB, a network port or a command. Pause and resume exactly where it stopped.</p></article>
+      <article class="carte revele"><p class="ref" data-i18n="f6.ref">V6 · CODE</p><h3 data-i18n="f6.t">Linked embedded code</h3><p data-i18n="f6.p">Vidle finds the project's firmware (Arduino, PlatformIO, MicroPython, ESP-IDF) and opens it in your editor.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ simulation -->
+<section class="section" id="simulation">
+  <div class="conteneur">
+    <header class="titre-section revele">
+      <p class="etiquette" data-i18n="s.etiquette">From code to motion</p>
+      <h2 data-i18n="s.titre">One line of text is enough.</h2>
+      <p data-i18n="s.texte">Your program writes <code>@ name=value</code> to the serial port. Vidle reads the line, whatever the source, and the 3D follows.</p>
+    </header>
+    <div class="chaine revele" role="img" aria-label="The program sends lines to the source, Vidle reads them and animates the 3D." data-i18n-aria="s.chaine">
+      <svg viewBox="0 0 1000 220" aria-hidden="true">
+        <defs><path id="piste" d="M130 110 H870"/></defs>
+        <path class="piste" d="M130 110 H870"/>
+        <circle class="paquet" r="5"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#piste"/></animateMotion></circle>
+        <circle class="paquet" r="5"><animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite"><mpath href="#piste"/></animateMotion></circle>
+        <circle class="paquet" r="5"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite"><mpath href="#piste"/></animateMotion></circle>
+        <g class="noeud" transform="translate(130 110)"><rect x="-100" y="-46" width="200" height="92" rx="14"/><text y="-8" data-i18n="s.n1">Embedded code</text><text class="mono" y="18">Serial.printf("@ …")</text></g>
+        <g class="noeud" transform="translate(500 110)"><rect x="-120" y="-46" width="240" height="92" rx="14"/><text y="-8" data-i18n="s.n2">Wokwi · USB · network</text><text class="mono" y="18" data-i18n="s.n2b">or a command</text></g>
+        <g class="noeud fort" transform="translate(870 110)"><rect x="-100" y="-46" width="200" height="92" rx="14"/><text y="-8">Vidle</text><text class="mono" y="18" data-i18n="s.n3b">the 3D moves</text></g>
+      </svg>
+    </div>
+    <div class="sources">
+      <div class="source revele"><p class="ref">WOKWI</p><p data-i18n="src.wokwi">Vidle finds the folders with a <code>diagram.json</code>, reads the port in <code>wokwi.toml</code> and adds it if missing.</p></div>
+      <div class="source revele"><p class="ref">USB</p><p data-i18n="src.usb">The real circuit plugged in: pick the port and the baud rate. The 3D shows what the robot on your desk is doing.</p></div>
+      <div class="source revele"><p class="ref" data-i18n="src.reseau.ref">NETWORK</p><p data-i18n="src.reseau">A serial port shared as <code>host:port</code>, for example a simulator on another machine.</p></div>
+      <div class="source revele"><p class="ref" data-i18n="src.commande.ref">COMMAND</p><p data-i18n="src.commande">Any program that prints the lines: <code>wokwi-cli</code>, a demo script. It never starts on its own.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ interface -->
+<section class="section" id="interface">
+  <div class="conteneur">
+    <header class="titre-section revele">
+      <p class="etiquette" data-i18n="i.etiquette">The interface</p>
+      <h2 data-i18n="i.titre">Real software, not a demo page.</h2>
+      <p data-i18n="i.texte">Menus, toolbar, panels you can show or hide, collapsible sections, keyboard shortcuts. Light, dark, or like your system.</p>
+    </header>
+    <div class="visite revele">
+      <figure class="capture">
+        <img id="capture" src="img/interface.jpg" data-nuit="img/interface.jpg" data-jour="img/interface-jour.jpg" width="1500" height="900" loading="lazy"
+             alt="Vidle open on Tiky: menus, toolbar, Project panel, 3D view, Properties panel, status bar." data-i18n-alt="i.alt">
+        <button class="point" data-n="1" style="left:15%;top:2.4%" aria-label="Menu bar" data-i18n-aria="i1.t">1</button>
+        <button class="point" data-n="2" style="left:36%;top:7%" aria-label="Toolbar" data-i18n-aria="i2.t">2</button>
+        <button class="point" data-n="3" style="left:9%;top:30%" aria-label="Project panel" data-i18n-aria="i3.t">3</button>
+        <button class="point" data-n="4" style="left:50%;top:44%" aria-label="3D view" data-i18n-aria="i4.t">4</button>
+        <button class="point" data-n="5" style="left:88%;top:46%" aria-label="Properties panel" data-i18n-aria="i5.t">5</button>
+        <button class="point" data-n="6" style="left:6%;top:97.6%" aria-label="Status bar" data-i18n-aria="i6.t">6</button>
+        <button class="point" data-n="7" style="left:86.7%;top:7%" aria-label="Pause" data-i18n-aria="i7.t">7</button>
+      </figure>
+      <ol class="legende">
+        <li data-n="1" data-i18n="i1"><b>Menus</b> Fichier (File), Affichage (Display), Vue (View), Simulation, Aide (Help). Recent projects, theme, standard views.</li>
+        <li data-n="2" data-i18n="i2"><b>Toolbar</b> Éclater (Explode), Couper (Section), Tourner (Rotate), views, snapshot.</li>
+        <li data-n="3" data-i18n="i3"><b>Project</b> assemblies, parts to print, components. Click a section to open or close it.</li>
+        <li data-n="4" data-i18n="i4"><b>3D view</b> drag to rotate, wheel to zoom, right-click to pan.</li>
+        <li data-n="5" data-i18n="i5"><b>Properties</b> built from your <code>vidle.json</code>: name, description, status, assembly steps, one slider per signal, print settings, notes. Vidle adds the size, the weight and whether the part fits on the bed.</li>
+        <li data-n="6" data-i18n="i6"><b>Status bar</b> linked simulation, embedded code, mood received, size, weight.</li>
+        <li data-n="7" data-i18n="i7"><b>Pause</b> the 3D freezes, and so does the linked command. Space bar.</li>
+      </ol>
+    </div>
+    <p class="note-langue" data-i18n="i.langue">Vidle's interface is in French for now.</p>
+  </div>
+</section>
+
+<!-- ================================================================ démarrer -->
+<section class="section" id="demarrer">
+  <div class="conteneur">
+    <header class="titre-section revele">
+      <p class="etiquette" data-i18n="d.etiquette">Get started</p>
+      <h2 data-i18n="d.titre">3 commands, then your project.</h2>
+    </header>
+    <div class="etapes-install">
+      <div class="install revele"><span class="num">1</span><h3 data-i18n="d1.t">Get Vidle</h3>
+        <div class="cmd"><code>git clone https://github.com/MerylB2/Vidle.git</code><button class="copier" data-i18n="copier">Copy</button></div></div>
+      <div class="install revele"><span class="num">2</span><h3 data-i18n="d2.t">Install the command</h3>
+        <div class="cmd"><code>Vidle/installer.sh</code><button class="copier" data-i18n="copier">Copy</button></div>
+        <p data-i18n="d2.p">Adds <code>vidle</code> and an icon to the applications menu.</p></div>
+      <div class="install revele"><span class="num">3</span><h3 data-i18n="d3.t">Open a project</h3>
+        <div class="cmd"><code>vidle ~/my-robot</code><button class="copier" data-i18n="copier">Copy</button></div>
+        <p data-i18n="d3.p">Without <code>vidle.json</code>, every 3D file in the folder is listed. <code>vidle init</code> creates a starter one.</p></div>
+    </div>
+    <div class="manifeste revele">
+      <div>
+        <p class="ref">VIDLE.JSON</p>
+        <h3 data-i18n="m.t">Describe your project in a few lines.</h3>
+        <p data-i18n="m.p">Parts, steps, joints and the linked simulation. Tiky generates its own from its FreeCAD script.</p>
+      </div>
+<pre><code>{
+  <span class="k">"nom"</span>: <span class="s">"Tiky"</span>,
+  <span class="k">"avant"</span>: <span class="s">"+x"</span>,
+  <span class="k">"code"</span>: <span class="s">"firmware/demo_coccinelle"</span>,
+  <span class="k">"simulation"</span>: { <span class="k">"type"</span>: <span class="s">"wokwi"</span>, <span class="k">"dossier"</span>: <span class="s">"docs/schemas/wokwi"</span> },
+  <span class="k">"pieces"</span>: [{ <span class="k">"id"</span>: <span class="s">"elytre"</span>, <span class="k">"fichier"</span>: <span class="s">"cad/stl/elytre_G.stl"</span> }],
+  <span class="k">"modeles"</span>: [{ <span class="k">"etapes"</span>: [{ <span class="k">"titre"</span>: <span class="s">"Élytres"</span>, <span class="k">"ajouter"</span>: [{
+    <span class="k">"piece"</span>: <span class="s">"elytre"</span>,
+    <span class="k">"articulation"</span>: { <span class="k">"axe"</span>: [1, 0, 0], <span class="k">"signal"</span>: <span class="s">"aile_G"</span>, <span class="k">"mode"</span>: <span class="s">"angle"</span> }
+  }] }] }]
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur pied-in">
+    <span class="marque petite"><img src="img/vidle.svg" alt="" width="20" height="20"><span>Vidle</span></span>
+    <span data-i18n="pied">3D viewer and simulator for embedded projects · example: Tiky, the Christmas ladybug</span>
+    <a href="https://github.com/MerylB2/Vidle">GitHub</a>
+  </div>
+</footer>
+
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
